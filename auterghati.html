@@ -1,0 +1,986 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>আউটারগাতি পোর্টাল</title>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&family=Tiro+Bangla:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --green: #1a6b2f;
+    --green-light: #2d9e47;
+    --green-dark: #0f4020;
+    --gold: #e8a020;
+    --gold-light: #f5c842;
+    --earth: #8b5e3c;
+    --cream: #faf6ee;
+    --text: #1a1a1a;
+    --text-light: #555;
+    --white: #ffffff;
+    --red: #c0392b;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Hind Siliguri', sans-serif;
+    background: var(--cream);
+    color: var(--text);
+    overflow-x: hidden;
+  }
+
+  /* TICKER */
+  .ticker-wrap {
+    background: var(--red);
+    color: white;
+    padding: 8px 0;
+    overflow: hidden;
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+  }
+  .ticker-label {
+    background: var(--gold);
+    color: var(--green-dark);
+    font-weight: 700;
+    padding: 0 16px;
+    font-size: 13px;
+    float: left;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    z-index: 2;
+  }
+  .ticker-content {
+    display: flex;
+    white-space: nowrap;
+    animation: ticker 35s linear infinite;
+    padding-left: 120px;
+    font-size: 13px;
+  }
+  .ticker-content span { margin-right: 60px; }
+  @keyframes ticker {
+    0% { transform: translateX(100vw); }
+    100% { transform: translateX(-100%); }
+  }
+
+  /* HEADER */
+  header {
+    background: linear-gradient(135deg, var(--green-dark) 0%, var(--green) 60%, var(--green-light) 100%);
+    color: white;
+    padding: 0;
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  }
+  .header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 24px;
+    border-bottom: 1px solid rgba(255,255,255,0.15);
+    font-size: 12px;
+    opacity: 0.85;
+  }
+  .header-main {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 20px 24px 16px;
+  }
+  .logo-icon {
+    width: 70px;
+    height: 70px;
+    background: var(--gold);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 32px;
+    flex-shrink: 0;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+  }
+  .logo-text h1 {
+    font-family: 'Tiro Bangla', serif;
+    font-size: 2.2rem;
+    font-weight: 400;
+    letter-spacing: 1px;
+    text-shadow: 0 2px 8px rgba(0,0,0,0.3);
+  }
+  .logo-text p {
+    font-size: 13px;
+    opacity: 0.8;
+    margin-top: 2px;
+  }
+  .live-badge {
+    margin-left: auto;
+    background: var(--red);
+    color: white;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    animation: pulse 2s infinite;
+  }
+  .live-dot { width: 8px; height: 8px; background: white; border-radius: 50%; }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.7; }
+  }
+
+  /* NAV */
+  nav {
+    background: var(--green-dark);
+    display: flex;
+    gap: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  nav a {
+    color: rgba(255,255,255,0.8);
+    text-decoration: none;
+    padding: 12px 18px;
+    font-size: 14px;
+    font-weight: 500;
+    white-space: nowrap;
+    transition: all 0.2s;
+    border-bottom: 3px solid transparent;
+  }
+  nav a:hover, nav a.active {
+    color: var(--gold-light);
+    background: rgba(255,255,255,0.07);
+    border-bottom-color: var(--gold);
+  }
+
+  /* WEATHER STRIP */
+  .weather-strip {
+    background: linear-gradient(90deg, #1565c0, #1976d2);
+    color: white;
+    padding: 10px 24px;
+    display: flex;
+    align-items: center;
+    gap: 30px;
+    font-size: 14px;
+    flex-wrap: wrap;
+  }
+  .weather-item { display: flex; align-items: center; gap: 8px; }
+  .weather-item .icon { font-size: 22px; }
+
+  /* MAIN LAYOUT */
+  .container { max-width: 1200px; margin: 0 auto; padding: 0 16px; }
+  .main-grid {
+    display: grid;
+    grid-template-columns: 1fr 320px;
+    gap: 24px;
+    padding: 24px 16px;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  /* SECTION HEADER */
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 16px;
+    padding-bottom: 10px;
+    border-bottom: 3px solid var(--green);
+  }
+  .section-header h2 {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--green-dark);
+  }
+  .section-header .icon { font-size: 20px; }
+
+  /* NEWS CARDS */
+  .featured-news {
+    background: white;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+    margin-bottom: 24px;
+  }
+  .featured-img {
+    background: linear-gradient(135deg, var(--green) 0%, var(--green-light) 100%);
+    height: 200px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 80px;
+    position: relative;
+  }
+  .featured-img .tag {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    background: var(--red);
+    color: white;
+    padding: 4px 12px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .featured-body { padding: 20px; }
+  .featured-body h3 {
+    font-family: 'Tiro Bangla', serif;
+    font-size: 1.3rem;
+    line-height: 1.6;
+    color: var(--green-dark);
+    margin-bottom: 8px;
+  }
+  .featured-body p { font-size: 14px; color: var(--text-light); line-height: 1.7; }
+  .news-meta { font-size: 12px; color: #999; margin-top: 10px; display: flex; gap: 16px; }
+
+  .news-list { display: flex; flex-direction: column; gap: 12px; margin-bottom: 24px; }
+  .news-card {
+    background: white;
+    border-radius: 10px;
+    padding: 16px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    display: flex;
+    gap: 14px;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .news-card:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,0.1); }
+  .news-card-icon {
+    width: 60px;
+    height: 60px;
+    border-radius: 8px;
+    background: linear-gradient(135deg, var(--green), var(--green-light));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    flex-shrink: 0;
+  }
+  .news-card h4 { font-size: 14px; font-weight: 600; line-height: 1.5; color: var(--green-dark); }
+  .news-card .time { font-size: 11px; color: #aaa; margin-top: 4px; }
+  .news-card .category {
+    font-size: 11px;
+    background: #e8f5e9;
+    color: var(--green);
+    padding: 2px 8px;
+    border-radius: 20px;
+    display: inline-block;
+    margin-bottom: 4px;
+    font-weight: 600;
+  }
+
+  /* SIDEBAR */
+  .sidebar { display: flex; flex-direction: column; gap: 20px; }
+  .sidebar-card {
+    background: white;
+    border-radius: 12px;
+    padding: 18px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+  }
+
+  /* KRISHI */
+  .krishi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+  .krishi-item {
+    background: linear-gradient(135deg, #e8f5e9, #f1f8e9);
+    border-radius: 8px;
+    padding: 12px;
+    text-align: center;
+    border-left: 3px solid var(--green);
+  }
+  .krishi-item .crop { font-size: 24px; }
+  .krishi-item .name { font-size: 12px; font-weight: 600; color: var(--green-dark); margin-top: 4px; }
+  .krishi-item .price { font-size: 16px; font-weight: 700; color: var(--gold); }
+  .krishi-item .unit { font-size: 10px; color: #999; }
+  .price-up { color: #27ae60 !important; }
+  .price-down { color: var(--red) !important; }
+
+  /* NOTICE */
+  .notice-list { list-style: none; margin-top: 12px; }
+  .notice-list li {
+    padding: 10px 0;
+    border-bottom: 1px dashed #eee;
+    font-size: 13px;
+    line-height: 1.5;
+    display: flex;
+    gap: 8px;
+  }
+  .notice-list li:last-child { border-bottom: none; }
+  .notice-list li::before { content: '📌'; flex-shrink: 0; }
+
+  /* EMERGENCY */
+  .emergency-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+  .emergency-btn {
+    background: #fff5f5;
+    border: 1px solid #ffcdd2;
+    border-radius: 8px;
+    padding: 12px 8px;
+    text-align: center;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .emergency-btn:hover { background: #ffebee; }
+  .emergency-btn .icon { font-size: 24px; }
+  .emergency-btn .label { font-size: 12px; font-weight: 600; color: var(--red); margin-top: 4px; }
+  .emergency-btn .num { font-size: 11px; color: #888; }
+
+  /* FOOTER */
+  footer {
+    background: var(--green-dark);
+    color: rgba(255,255,255,0.7);
+    padding: 30px 24px 16px;
+    margin-top: 40px;
+  }
+  .footer-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; max-width: 1200px; margin: 0 auto 24px; }
+  .footer-col h4 { color: var(--gold); font-size: 14px; margin-bottom: 12px; }
+  .footer-col p, .footer-col a { font-size: 13px; line-height: 2; color: rgba(255,255,255,0.65); text-decoration: none; display: block; }
+  .footer-bottom { text-align: center; font-size: 12px; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 16px; max-width: 1200px; margin: 0 auto; }
+
+  /* CLOCK */
+  #clock { font-size: 13px; font-weight: 600; }
+
+  /* RESPONSIVE */
+  @media (max-width: 768px) {
+    .main-grid { grid-template-columns: 1fr; }
+    .logo-text h1 { font-size: 1.5rem; }
+    .footer-grid { grid-template-columns: 1fr; }
+    .weather-strip { gap: 16px; }
+  }
+
+  /* ANIMATIONS */
+  .fade-in { animation: fadeIn 0.6s ease forwards; opacity: 0; }
+  @keyframes fadeIn { to { opacity: 1; } }
+  .news-card { animation: fadeIn 0.4s ease forwards; opacity: 0; }
+  .news-card:nth-child(1) { animation-delay: 0.1s; }
+  .news-card:nth-child(2) { animation-delay: 0.2s; }
+  .news-card:nth-child(3) { animation-delay: 0.3s; }
+  .news-card:nth-child(4) { animation-delay: 0.4s; }
+  .news-card:nth-child(5) { animation-delay: 0.5s; }
+</style>
+</head>
+<body>
+
+<!-- BREAKING NEWS TICKER -->
+<div class="ticker-wrap">
+  <div class="ticker-label">🔴 সর্বশেষ</div>
+  <div class="ticker-content">
+    <span>🌾 আউটারগাতিতে এবার ধানের বাম্পার ফলন, কৃষকদের মুখে হাসি</span>
+    <span>🌧️ আগামী ৩ দিন বৃষ্টির সম্ভাবনা, কৃষকদের সতর্ক থাকার পরামর্শ</span>
+    <span>📢 ইউনিয়ন পরিষদের পক্ষ থেকে বিনামূল্যে সার বিতরণ শুরু</span>
+    <span>🏫 স্থানীয় স্কুলে নতুন শ্রেণিকক্ষ নির্মাণ কাজ শুরু</span>
+    <span>💊 আজ বিকেলে বিনামূল্যে স্বাস্থ্যসেবা ক্যাম্প অনুষ্ঠিত হবে</span>
+    <span>🐟 মাছের বাজারে আজ ইলিশের দাম কিছুটা কমেছে</span>
+  </div>
+</div>
+
+<!-- HEADER -->
+<header>
+  <div class="header-top">
+    <span>🗓️ <span id="date-display"></span></span>
+    <span>⏰ <span id="clock"></span></span>
+    <span>📍 আউটারগাতি, বাংলাদেশ</span>
+  </div>
+  <div class="header-main">
+    <div class="logo-icon">🌾</div>
+    <div class="logo-text">
+      <h1>আউটারগাতি পোর্টাল</h1>
+      <p>আপনার এলাকার সব খবর, এক জায়গায় • সত্য ও নির্ভরযোগ্য তথ্য</p>
+    </div>
+    <div class="live-badge">
+      <div class="live-dot"></div>
+      LIVE আপডেট
+    </div>
+  </div>
+
+  <!-- NAV -->
+  <nav>
+    <a href="#section-home" class="active" onclick="showSection('home',this)">🏠 হোম</a>
+    <a href="#section-news" onclick="showSection('news',this)">📰 সব খবর</a>
+    <a href="#section-krishi" onclick="showSection('krishi',this)">🌾 কৃষি</a>
+    <a href="#section-weather" onclick="showSection('weather',this)">🌤️ আবহাওয়া</a>
+    <a href="#section-notice" onclick="showSection('notice',this)">📢 নোটিশ</a>
+    <a href="#section-health" onclick="showSection('health',this)">🏥 স্বাস্থ্য</a>
+    <a href="#section-education" onclick="showSection('education',this)">📚 শিক্ষা</a>
+    <a href="#section-contact" onclick="showSection('contact',this)">📞 যোগাযোগ</a>
+  </nav>
+</header>
+
+<!-- WEATHER STRIP -->
+<div class="weather-strip">
+  <div class="weather-item">
+    <span class="icon">🌤️</span>
+    <div>
+      <div style="font-weight:700;font-size:18px;">২৮°C</div>
+      <div style="font-size:11px;opacity:0.8">আউটারগাতি</div>
+    </div>
+  </div>
+  <div class="weather-item"><span class="icon">💧</span> আর্দ্রতা: ৭৮%</div>
+  <div class="weather-item"><span class="icon">💨</span> বাতাস: ১৪ কিমি/ঘণ্টা</div>
+  <div class="weather-item"><span class="icon">🌧️</span> বৃষ্টির সম্ভাবনা: ৬০%</div>
+  <div class="weather-item"><span class="icon">🌅</span> সূর্যোদয়: ৬:১৫ AM</div>
+  <div class="weather-item"><span class="icon">🌇</span> সূর্যাস্ত: ৫:৫৫ PM</div>
+</div>
+
+<!-- MAIN CONTENT -->
+<div id="section-home" class="main-grid">
+
+  <!-- LEFT COLUMN -->
+  <div class="left-col">
+
+    <!-- FEATURED NEWS -->
+    <div class="section-header fade-in">
+      <span class="icon">🔥</span>
+      <h2>প্রধান সংবাদ</h2>
+    </div>
+
+    <div class="featured-news fade-in">
+      <div class="featured-img">
+        🌾
+        <div class="tag">🔴 প্রধান খবর</div>
+      </div>
+      <div class="featured-body">
+        <h3>আউটারগাতিতে এবার রেকর্ড পরিমাণ ধান উৎপাদন, কৃষকদের মুখে আনন্দের হাসি</h3>
+        <p>এ বছর অনুকূল আবহাওয়া এবং সরকারি সহায়তায় আউটারগাতি এলাকার কৃষকরা রেকর্ড পরিমাণ ধান উৎপাদন করতে সক্ষম হয়েছেন। স্থানীয় কৃষি অফিস জানিয়েছে, গত বছরের তুলনায় উৎপাদন প্রায় ১৫% বেড়েছে।</p>
+        <div class="news-meta">
+          <span>⏰ ১০ মিনিট আগে</span>
+          <span>👁️ ১,২৩৪ বার পড়া হয়েছে</span>
+          <span>✍️ নিজস্ব প্রতিবেদক</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- NEWS LIST -->
+    <div class="section-header">
+      <span class="icon">📰</span>
+      <h2>সর্বশেষ সংবাদ</h2>
+    </div>
+
+    <div class="news-list" id="news-list">
+      <div class="news-card">
+        <div class="news-card-icon" style="background: linear-gradient(135deg, #1565c0, #1976d2);">🏫</div>
+        <div>
+          <span class="category">শিক্ষা</span>
+          <h4>স্থানীয় উচ্চ বিদ্যালয়ে নতুন কম্পিউটার ল্যাব উদ্বোধন করা হয়েছে</h4>
+          <div class="time">⏰ ৩০ মিনিট আগে</div>
+        </div>
+      </div>
+
+      <div class="news-card">
+        <div class="news-card-icon" style="background: linear-gradient(135deg, #c0392b, #e74c3c);">🏥</div>
+        <div>
+          <span class="category">স্বাস্থ্য</span>
+          <h4>আজ বিকেলে বিনামূল্যে চিকিৎসা সেবা ক্যাম্প — এলাকাবাসীকে আমন্ত্রণ</h4>
+          <div class="time">⏰ ১ ঘণ্টা আগে</div>
+        </div>
+      </div>
+
+      <div class="news-card">
+        <div class="news-card-icon" style="background: linear-gradient(135deg, #7b1fa2, #9c27b0);">🌉</div>
+        <div>
+          <span class="category">উন্নয়ন</span>
+          <h4>এলাকার প্রধান সড়কের সংস্কার কাজ শীঘ্রই শুরু হবে — ইউপি চেয়ারম্যান</h4>
+          <div class="time">⏰ ২ ঘণ্টা আগে</div>
+        </div>
+      </div>
+
+      <div class="news-card">
+        <div class="news-card-icon" style="background: linear-gradient(135deg, #e65100, #f57c00);">🐟</div>
+        <div>
+          <span class="category">বাজার</span>
+          <h4>মাছ ও সবজির বাজারে আজকের দর — বিস্তারিত জানুন</h4>
+          <div class="time">⏰ ৩ ঘণ্টা আগে</div>
+        </div>
+      </div>
+
+      <div class="news-card">
+        <div class="news-card-icon" style="background: linear-gradient(135deg, #00695c, #00897b);">⚽</div>
+        <div>
+          <span class="category">খেলাধুলা</span>
+          <h4>আউটারগাতি ফুটবল টুর্নামেন্টে স্থানীয় দল চ্যাম্পিয়ন হয়েছে</h4>
+          <div class="time">⏰ ৫ ঘণ্টা আগে</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- KRISHI SECTION -->
+    <div class="section-header">
+      <span class="icon">🌾</span>
+      <h2>কৃষি কোণ — আজকের বাজার দর</h2>
+    </div>
+
+    <div style="background: white; border-radius: 12px; padding: 20px; box-shadow: 0 2px 12px rgba(0,0,0,0.08); margin-bottom: 24px;">
+      <div class="krishi-grid">
+        <div class="krishi-item">
+          <div class="crop">🌾</div>
+          <div class="name">ধান (মণ)</div>
+          <div class="price price-up">৯৮০ ৳</div>
+          <div class="unit">↑ ২০ টাকা বেড়েছে</div>
+        </div>
+        <div class="krishi-item">
+          <div class="crop">🥬</div>
+          <div class="name">সবজি (কেজি)</div>
+          <div class="price price-down">৩৫ ৳</div>
+          <div class="unit">↓ ৫ টাকা কমেছে</div>
+        </div>
+        <div class="krishi-item">
+          <div class="crop">🥚</div>
+          <div class="name">ডিম (হালি)</div>
+          <div class="price">৫৫ ৳</div>
+          <div class="unit">— একই আছে</div>
+        </div>
+        <div class="krishi-item">
+          <div class="crop">🐟</div>
+          <div class="name">ইলিশ (কেজি)</div>
+          <div class="price price-down">৬৫০ ৳</div>
+          <div class="unit">↓ ৫০ টাকা কমেছে</div>
+        </div>
+        <div class="krishi-item">
+          <div class="crop">🌶️</div>
+          <div class="name">মরিচ (কেজি)</div>
+          <div class="price price-up">১২০ ৳</div>
+          <div class="unit">↑ ১০ টাকা বেড়েছে</div>
+        </div>
+        <div class="krishi-item">
+          <div class="crop">🧅</div>
+          <div class="name">পেঁয়াজ (কেজি)</div>
+          <div class="price">৬৫ ৳</div>
+          <div class="unit">— একই আছে</div>
+        </div>
+      </div>
+      <p style="font-size:11px;color:#aaa;margin-top:14px;text-align:center;">📊 তথ্য সংগ্রহ: স্থানীয় বাজার | শেষ আপডেট: আজ সকাল ৮টা</p>
+    </div>
+
+  </div>
+
+  <!-- RIGHT SIDEBAR -->
+  <div class="sidebar">
+
+    <!-- NOTICE BOARD -->
+    <div class="sidebar-card">
+      <div class="section-header" style="margin-bottom:0">
+        <span class="icon">📢</span>
+        <h2>নোটিশ বোর্ড</h2>
+      </div>
+      <ul class="notice-list">
+        <li>আগামীকাল ইউনিয়ন পরিষদ অফিস বন্ধ থাকবে</li>
+        <li>বিনামূল্যে সার বিতরণ: ১৫ মার্চ, সকাল ৯টা থেকে</li>
+        <li>নতুন ভোটার তালিকা হালনাগাদ চলছে — অফিসে যোগাযোগ করুন</li>
+        <li>শিশু টিকা কার্যক্রম: প্রতি বুধবার কমিউনিটি ক্লিনিকে</li>
+        <li>কৃষি ঋণের আবেদন গ্রহণ চলছে — কৃষি ব্যাংকে যোগাযোগ করুন</li>
+      </ul>
+    </div>
+
+    <!-- EMERGENCY -->
+    <div class="sidebar-card">
+      <div class="section-header" style="margin-bottom:0">
+        <span class="icon">🚨</span>
+        <h2 style="color: var(--red);">জরুরি নম্বর</h2>
+      </div>
+      <div class="emergency-grid">
+        <div class="emergency-btn">
+          <div class="icon">🚑</div>
+          <div class="label">অ্যাম্বুলেন্স</div>
+          <div class="num">১৯৯</div>
+        </div>
+        <div class="emergency-btn">
+          <div class="icon">🚒</div>
+          <div class="label">ফায়ার সার্ভিস</div>
+          <div class="num">১৯৯</div>
+        </div>
+        <div class="emergency-btn">
+          <div class="icon">👮</div>
+          <div class="label">পুলিশ</div>
+          <div class="num">৯৯৯</div>
+        </div>
+        <div class="emergency-btn">
+          <div class="icon">🏥</div>
+          <div class="label">হাসপাতাল</div>
+          <div class="num">স্থানীয়</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PRAYER TIMES -->
+    <div class="sidebar-card">
+      <div class="section-header" style="margin-bottom:0">
+        <span class="icon">🕌</span>
+        <h2>নামাজের সময়</h2>
+      </div>
+      <table style="width:100%;font-size:13px;margin-top:12px;border-collapse:collapse;">
+        <tr style="background:#e8f5e9;">
+          <td style="padding:8px 10px;border-radius:4px;font-weight:600;color:var(--green-dark);">ফজর</td>
+          <td style="padding:8px 10px;text-align:right;">৫:১৫ AM</td>
+        </tr>
+        <tr>
+          <td style="padding:8px 10px;">যোহর</td>
+          <td style="padding:8px 10px;text-align:right;">১২:৩০ PM</td>
+        </tr>
+        <tr style="background:#e8f5e9;">
+          <td style="padding:8px 10px;border-radius:4px;">আসর</td>
+          <td style="padding:8px 10px;text-align:right;">৩:৪৫ PM</td>
+        </tr>
+        <tr>
+          <td style="padding:8px 10px;">মাগরিব</td>
+          <td style="padding:8px 10px;text-align:right;">৫:৫৫ PM</td>
+        </tr>
+        <tr style="background:#e8f5e9;">
+          <td style="padding:8px 10px;border-radius:4px;">এশা</td>
+          <td style="padding:8px 10px;text-align:right;">৭:২০ PM</td>
+        </tr>
+      </table>
+    </div>
+
+    <!-- ABOUT -->
+    <div class="sidebar-card" style="background: linear-gradient(135deg, var(--green-dark), var(--green)); color: white;">
+      <h3 style="font-size:1rem;margin-bottom:10px;">🏘️ আউটারগাতি সম্পর্কে</h3>
+      <p style="font-size:13px;line-height:1.8;opacity:0.9;">আউটারগাতি একটি কৃষিপ্রধান এলাকা। এখানকার মানুষ প্রধানত ধান, সবজি ও মাছ চাষের উপর নির্ভরশীল। এই পোর্টালটি এলাকার সকলের জন্য নিবেদিত।</p>
+    </div>
+
+  </div>
+
+</div>
+
+
+<!-- ALL SECTIONS (hidden by default) -->
+<div id="section-news" class="page-section" style="display:none;max-width:1200px;margin:0 auto;padding:24px 16px;">
+  <div class="section-header"><span class="icon">📰</span><h2>সব খবর</h2></div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;">
+    <div class="news-card" style="flex-direction:column;"><div class="news-card-icon" style="background:linear-gradient(135deg,#1a6b2f,#2d9e47);width:100%;height:120px;border-radius:8px;font-size:50px;display:flex;align-items:center;justify-content:center;">🌾</div><div style="padding-top:10px;"><span class="category">কৃষি</span><h4>আউটারগাতিতে রেকর্ড ধান উৎপাদন — কৃষকরা খুশি</h4><div class="time">⏰ ১ ঘণ্টা আগে</div></div></div>
+    <div class="news-card" style="flex-direction:column;"><div class="news-card-icon" style="background:linear-gradient(135deg,#1565c0,#1976d2);width:100%;height:120px;border-radius:8px;font-size:50px;display:flex;align-items:center;justify-content:center;">🏫</div><div style="padding-top:10px;"><span class="category">শিক্ষা</span><h4>নতুন কম্পিউটার ল্যাব উদ্বোধন হলো স্থানীয় স্কুলে</h4><div class="time">⏰ ২ ঘণ্টা আগে</div></div></div>
+    <div class="news-card" style="flex-direction:column;"><div class="news-card-icon" style="background:linear-gradient(135deg,#c0392b,#e74c3c);width:100%;height:120px;border-radius:8px;font-size:50px;display:flex;align-items:center;justify-content:center;">🏥</div><div style="padding-top:10px;"><span class="category">স্বাস্থ্য</span><h4>বিনামূল্যে চিকিৎসা সেবা ক্যাম্প আজ বিকেলে</h4><div class="time">⏰ ৩ ঘণ্টা আগে</div></div></div>
+    <div class="news-card" style="flex-direction:column;"><div class="news-card-icon" style="background:linear-gradient(135deg,#e65100,#f57c00);width:100%;height:120px;border-radius:8px;font-size:50px;display:flex;align-items:center;justify-content:center;">🐟</div><div style="padding-top:10px;"><span class="category">বাজার</span><h4>ইলিশের দাম কমেছে — আজকের বাজার দর জানুন</h4><div class="time">⏰ ৪ ঘণ্টা আগে</div></div></div>
+    <div class="news-card" style="flex-direction:column;"><div class="news-card-icon" style="background:linear-gradient(135deg,#7b1fa2,#9c27b0);width:100%;height:120px;border-radius:8px;font-size:50px;display:flex;align-items:center;justify-content:center;">🌉</div><div style="padding-top:10px;"><span class="category">উন্নয়ন</span><h4>প্রধান সড়ক সংস্কার কাজ শীঘ্রই শুরু হবে</h4><div class="time">⏰ ৫ ঘণ্টা আগে</div></div></div>
+    <div class="news-card" style="flex-direction:column;"><div class="news-card-icon" style="background:linear-gradient(135deg,#00695c,#00897b);width:100%;height:120px;border-radius:8px;font-size:50px;display:flex;align-items:center;justify-content:center;">⚽</div><div style="padding-top:10px;"><span class="category">খেলাধুলা</span><h4>ফুটবল টুর্নামেন্টে স্থানীয় দল চ্যাম্পিয়ন</h4><div class="time">⏰ ৬ ঘণ্টা আগে</div></div></div>
+  </div>
+</div>
+
+<div id="section-krishi" class="page-section" style="display:none;max-width:1200px;margin:0 auto;padding:24px 16px;">
+  <div class="section-header"><span class="icon">🌾</span><h2>কৃষি তথ্য</h2></div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;">
+    <div style="background:white;border-radius:12px;padding:20px;box-shadow:0 2px 12px rgba(0,0,0,0.08);">
+      <div style="font-size:40px;text-align:center;">🌾</div>
+      <h3 style="text-align:center;color:#0f4020;margin:10px 0 6px;">ধান চাষ</h3>
+      <p style="font-size:13px;color:#666;line-height:1.7;">বোরো মৌসুমে ধান রোপণের সেরা সময় নভেম্বর-ডিসেম্বর। জমিতে পানি ধরে রাখতে হবে। প্রতি বিঘায় ৩-৪ মণ ফলন আশা করা যায়।</p>
+      <div style="background:#e8f5e9;padding:10px;border-radius:8px;margin-top:12px;font-size:13px;font-weight:600;color:#1a6b2f;">💰 বর্তমান দর: ৯৮০ ৳/মণ ↑</div>
+    </div>
+    <div style="background:white;border-radius:12px;padding:20px;box-shadow:0 2px 12px rgba(0,0,0,0.08);">
+      <div style="font-size:40px;text-align:center;">🥬</div>
+      <h3 style="text-align:center;color:#0f4020;margin:10px 0 6px;">সবজি চাষ</h3>
+      <p style="font-size:13px;color:#666;line-height:1.7;">শীতকালীন সবজি যেমন বাঁধাকপি, টমেটো, ফুলকপি চাষে ভালো লাভ পাওয়া যায়। সেচ ও সার ব্যবস্থাপনায় যত্নশীল হতে হবে।</p>
+      <div style="background:#e8f5e9;padding:10px;border-radius:8px;margin-top:12px;font-size:13px;font-weight:600;color:#1a6b2f;">💰 বর্তমান দর: ৩৫ ৳/কেজি ↓</div>
+    </div>
+    <div style="background:white;border-radius:12px;padding:20px;box-shadow:0 2px 12px rgba(0,0,0,0.08);">
+      <div style="font-size:40px;text-align:center;">🐟</div>
+      <h3 style="text-align:center;color:#0f4020;margin:10px 0 6px;">মাছ চাষ</h3>
+      <p style="font-size:13px;color:#666;line-height:1.7;">রুই, কাতলা, তেলাপিয়া চাষে ভালো আয় সম্ভব। পুকুরে নিয়মিত চুন দিতে হবে। খাদ্য ব্যবস্থাপনায় মনোযোগ দিন।</p>
+      <div style="background:#e8f5e9;padding:10px;border-radius:8px;margin-top:12px;font-size:13px;font-weight:600;color:#1a6b2f;">💰 ইলিশ: ৬৫০ ৳/কেজি ↓</div>
+    </div>
+    <div style="background:white;border-radius:12px;padding:20px;box-shadow:0 2px 12px rgba(0,0,0,0.08);">
+      <div style="font-size:40px;text-align:center;">🌿</div>
+      <h3 style="text-align:center;color:#0f4020;margin:10px 0 6px;">সার ও কীটনাশক</h3>
+      <p style="font-size:13px;color:#666;line-height:1.7;">ইউরিয়া, TSP, MOP সার সঠিক মাত্রায় ব্যবহার করুন। কীটনাশক ব্যবহারে সতর্ক থাকুন এবং নির্দেশিকা মেনে চলুন।</p>
+      <div style="background:#fff8e1;padding:10px;border-radius:8px;margin-top:12px;font-size:13px;font-weight:600;color:#e8a020;">📢 বিনামূল্যে সার বিতরণ চলছে</div>
+    </div>
+  </div>
+</div>
+
+<div id="section-weather" class="page-section" style="display:none;max-width:1200px;margin:0 auto;padding:24px 16px;">
+  <div class="section-header"><span class="icon">🌤️</span><h2>আবহাওয়া পূর্বাভাস</h2></div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;">
+    <div style="background:linear-gradient(135deg,#1565c0,#1976d2);color:white;border-radius:12px;padding:20px;text-align:center;"><div style="font-size:40px;">🌤️</div><div style="font-weight:700;font-size:1.3rem;margin:8px 0;">২৮°C</div><div style="opacity:0.8;font-size:13px;">আজ</div><div style="font-size:12px;margin-top:4px;">আংশিক মেঘলা</div></div>
+    <div style="background:linear-gradient(135deg,#1976d2,#42a5f5);color:white;border-radius:12px;padding:20px;text-align:center;"><div style="font-size:40px;">🌧️</div><div style="font-weight:700;font-size:1.3rem;margin:8px 0;">২৫°C</div><div style="opacity:0.8;font-size:13px;">আগামীকাল</div><div style="font-size:12px;margin-top:4px;">বৃষ্টির সম্ভাবনা</div></div>
+    <div style="background:linear-gradient(135deg,#0288d1,#29b6f6);color:white;border-radius:12px;padding:20px;text-align:center;"><div style="font-size:40px;">⛈️</div><div style="font-weight:700;font-size:1.3rem;margin:8px 0;">২৩°C</div><div style="opacity:0.8;font-size:13px;">পরশু</div><div style="font-size:12px;margin-top:4px;">ভারী বৃষ্টি</div></div>
+    <div style="background:linear-gradient(135deg,#0097a7,#26c6da);color:white;border-radius:12px;padding:20px;text-align:center;"><div style="font-size:40px;">🌦️</div><div style="font-weight:700;font-size:1.3rem;margin:8px 0;">২৬°C</div><div style="opacity:0.8;font-size:13px;">৩ দিন পর</div><div style="font-size:12px;margin-top:4px;">হালকা বৃষ্টি</div></div>
+    <div style="background:linear-gradient(135deg,#00796b,#26a69a);color:white;border-radius:12px;padding:20px;text-align:center;"><div style="font-size:40px;">⛅</div><div style="font-weight:700;font-size:1.3rem;margin:8px 0;">২৯°C</div><div style="opacity:0.8;font-size:13px;">৪ দিন পর</div><div style="font-size:12px;margin-top:4px;">মেঘলা</div></div>
+    <div style="background:linear-gradient(135deg,#2e7d32,#66bb6a);color:white;border-radius:12px;padding:20px;text-align:center;"><div style="font-size:40px;">☀️</div><div style="font-weight:700;font-size:1.3rem;margin:8px 0;">৩১°C</div><div style="opacity:0.8;font-size:13px;">৫ দিন পর</div><div style="font-size:12px;margin-top:4px;">রোদেলা দিন</div></div>
+  </div>
+  <div style="background:white;border-radius:12px;padding:20px;margin-top:20px;box-shadow:0 2px 12px rgba(0,0,0,0.08);">
+    <h3 style="color:#0f4020;margin-bottom:12px;">🌾 কৃষকদের জন্য আবহাওয়া পরামর্শ</h3>
+    <p style="font-size:14px;color:#555;line-height:1.8;">আগামী ২-৩ দিন বৃষ্টির সম্ভাবনা থাকায় ধান কাটার কাজ আগে সেরে ফেলুন। জমিতে পানি নিষ্কাশনের ব্যবস্থা রাখুন। কীটনাশক স্প্রে করা থেকে বিরত থাকুন।</p>
+  </div>
+</div>
+
+<div id="section-notice" class="page-section" style="display:none;max-width:1200px;margin:0 auto;padding:24px 16px;">
+  <div class="section-header"><span class="icon">📢</span><h2>নোটিশ বোর্ড</h2></div>
+  <div style="display:flex;flex-direction:column;gap:12px;">
+    <div style="background:white;border-radius:12px;padding:20px;box-shadow:0 2px 12px rgba(0,0,0,0.08);border-left:4px solid #c0392b;"><div style="display:flex;gap:12px;align-items:flex-start;"><span style="font-size:24px;">📌</span><div><div style="font-size:11px;color:#c0392b;font-weight:700;margin-bottom:4px;">জরুরি বিজ্ঞপ্তি</div><h4 style="color:#0f4020;margin-bottom:6px;">ইউনিয়ন পরিষদের পক্ষ থেকে বিনামূল্যে সার বিতরণ</h4><p style="font-size:13px;color:#666;">তারিখ: ১৫ মার্চ ২০২৫ | সময়: সকাল ৯টা থেকে | স্থান: ইউপি অফিস প্রাঙ্গণ</p></div></div></div>
+    <div style="background:white;border-radius:12px;padding:20px;box-shadow:0 2px 12px rgba(0,0,0,0.08);border-left:4px solid #1976d2;"><div style="display:flex;gap:12px;align-items:flex-start;"><span style="font-size:24px;">📋</span><div><div style="font-size:11px;color:#1976d2;font-weight:700;margin-bottom:4px;">সরকারি বিজ্ঞপ্তি</div><h4 style="color:#0f4020;margin-bottom:6px;">নতুন ভোটার তালিকা হালনাগাদ চলছে</h4><p style="font-size:13px;color:#666;">১৮ বছর পূর্ণ হয়েছেন এমন সকলকে ভোটার নিবন্ধন করতে ইউপি অফিসে যোগাযোগ করুন।</p></div></div></div>
+    <div style="background:white;border-radius:12px;padding:20px;box-shadow:0 2px 12px rgba(0,0,0,0.08);border-left:4px solid #2e7d32;"><div style="display:flex;gap:12px;align-items:flex-start;"><span style="font-size:24px;">💉</span><div><div style="font-size:11px;color:#2e7d32;font-weight:700;margin-bottom:4px;">স্বাস্থ্য সেবা</div><h4 style="color:#0f4020;margin-bottom:6px;">শিশু টিকা কার্যক্রম প্রতি বুধবার</h4><p style="font-size:13px;color:#666;">০-৫ বছর বয়সী শিশুদের নিয়ে কমিউনিটি ক্লিনিকে আসুন। সম্পূর্ণ বিনামূল্যে।</p></div></div></div>
+    <div style="background:white;border-radius:12px;padding:20px;box-shadow:0 2px 12px rgba(0,0,0,0.08);border-left:4px solid #e8a020;"><div style="display:flex;gap:12px;align-items:flex-start;"><span style="font-size:24px;">🏦</span><div><div style="font-size:11px;color:#e8a020;font-weight:700;margin-bottom:4px;">কৃষি ঋণ</div><h4 style="color:#0f4020;margin-bottom:6px;">কৃষি ঋণের আবেদন গ্রহণ চলছে</h4><p style="font-size:13px;color:#666;">স্থানীয় কৃষি ব্যাংকে যোগাযোগ করুন। সহজ শর্তে ঋণ পাওয়ার সুযোগ।</p></div></div></div>
+  </div>
+</div>
+
+<div id="section-health" class="page-section" style="display:none;max-width:1200px;margin:0 auto;padding:24px 16px;">
+  <div class="section-header"><span class="icon">🏥</span><h2>স্বাস্থ্য সেবা</h2></div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;">
+    <div style="background:white;border-radius:12px;padding:20px;box-shadow:0 2px 12px rgba(0,0,0,0.08);">
+      <div style="font-size:36px;text-align:center;">🏥</div>
+      <h3 style="text-align:center;color:#0f4020;margin:10px 0 6px;">কমিউনিটি ক্লিনিক</h3>
+      <p style="font-size:13px;color:#666;line-height:1.7;">প্রতিদিন সকাল ৮টা থেকে দুপুর ২টা পর্যন্ত সেবা প্রদান করা হয়। বিনামূল্যে ওষুধ ও পরামর্শ পাওয়া যায়।</p>
+      <div style="background:#e8f5e9;padding:8px;border-radius:8px;margin-top:10px;font-size:12px;color:#1a6b2f;font-weight:600;">📞 যোগাযোগ: স্থানীয় নম্বরে</div>
+    </div>
+    <div style="background:white;border-radius:12px;padding:20px;box-shadow:0 2px 12px rgba(0,0,0,0.08);">
+      <div style="font-size:36px;text-align:center;">💊</div>
+      <h3 style="text-align:center;color:#0f4020;margin:10px 0 6px;">বিনামূল্যে ওষুধ</h3>
+      <p style="font-size:13px;color:#666;line-height:1.7;">সরকারি কমিউনিটি ক্লিনিক থেকে ৩০ ধরনের ওষুধ বিনামূল্যে পাওয়া যায়। জাতীয় পরিচয়পত্র নিয়ে আসুন।</p>
+    </div>
+    <div style="background:white;border-radius:12px;padding:20px;box-shadow:0 2px 12px rgba(0,0,0,0.08);">
+      <div style="font-size:36px;text-align:center;">🤱</div>
+      <h3 style="text-align:center;color:#0f4020;margin:10px 0 6px;">মা ও শিশু সেবা</h3>
+      <p style="font-size:13px;color:#666;line-height:1.7;">গর্ভবতী মায়েদের নিয়মিত চেকআপ ও শিশু টিকা কার্যক্রম প্রতি বুধবার পরিচালিত হয়।</p>
+    </div>
+  </div>
+</div>
+
+<div id="section-education" class="page-section" style="display:none;max-width:1200px;margin:0 auto;padding:24px 16px;">
+  <div class="section-header"><span class="icon">📚</span><h2>শিক্ষা তথ্য</h2></div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;">
+    <div style="background:white;border-radius:12px;padding:20px;box-shadow:0 2px 12px rgba(0,0,0,0.08);">
+      <div style="font-size:36px;text-align:center;">🎓</div>
+      <h3 style="text-align:center;color:#0f4020;margin:10px 0 6px;">SSC প্রস্তুতি</h3>
+      <p style="font-size:13px;color:#666;line-height:1.7;">SSC পরীক্ষার জন্য বিনামূল্যে কোচিং ক্লাস চলছে। গণিত, বিজ্ঞান ও ইংরেজিতে বিশেষ সহায়তা পাওয়া যাচ্ছে।</p>
+      <div style="background:#e3f2fd;padding:8px;border-radius:8px;margin-top:10px;font-size:12px;color:#1565c0;font-weight:600;">📅 প্রতি শুক্রবার বিকেল ৩টা</div>
+    </div>
+    <div style="background:white;border-radius:12px;padding:20px;box-shadow:0 2px 12px rgba(0,0,0,0.08);">
+      <div style="font-size:36px;text-align:center;">🏆</div>
+      <h3 style="text-align:center;color:#0f4020;margin:10px 0 6px;">বৃত্তি তথ্য</h3>
+      <p style="font-size:13px;color:#666;line-height:1.7;">মেধাবী শিক্ষার্থীদের জন্য সরকারি ও বেসরকারি বৃত্তির আবেদন চলছে। স্কুলের প্রধান শিক্ষকের সাথে যোগাযোগ করুন।</p>
+    </div>
+    <div style="background:white;border-radius:12px;padding:20px;box-shadow:0 2px 12px rgba(0,0,0,0.08);">
+      <div style="font-size:36px;text-align:center;">💻</div>
+      <h3 style="text-align:center;color:#0f4020;margin:10px 0 6px;">ডিজিটাল শিক্ষা</h3>
+      <p style="font-size:13px;color:#666;line-height:1.7;">স্থানীয় স্কুলে নতুন কম্পিউটার ল্যাব চালু হয়েছে। শিক্ষার্থীরা বিনামূল্যে কম্পিউটার শিখতে পারবে।</p>
+    </div>
+  </div>
+</div>
+
+<div id="section-contact" class="page-section" style="display:none;max-width:1200px;margin:0 auto;padding:24px 16px;">
+  <div class="section-header"><span class="icon">📞</span><h2>যোগাযোগ</h2></div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;">
+    <div style="background:white;border-radius:12px;padding:24px;box-shadow:0 2px 12px rgba(0,0,0,0.08);text-align:center;">
+      <div style="font-size:40px;">📧</div>
+      <h3 style="color:#0f4020;margin:10px 0 6px;">ইমেইল</h3>
+      <p style="font-size:14px;color:#1976d2;">info@auterghati.com</p>
+      <p style="font-size:12px;color:#999;margin-top:6px;">খবর পাঠাতে বা তথ্য জানাতে</p>
+    </div>
+    <div style="background:white;border-radius:12px;padding:24px;box-shadow:0 2px 12px rgba(0,0,0,0.08);text-align:center;">
+      <div style="font-size:40px;">📱</div>
+      <h3 style="color:#0f4020;margin:10px 0 6px;">ফোন / WhatsApp</h3>
+      <p style="font-size:14px;color:#1976d2;">01XXXXXXXXX</p>
+      <p style="font-size:12px;color:#999;margin-top:6px;">খবর ও তথ্য পাঠান</p>
+    </div>
+    <div style="background:white;border-radius:12px;padding:24px;box-shadow:0 2px 12px rgba(0,0,0,0.08);text-align:center;">
+      <div style="font-size:40px;">📍</div>
+      <h3 style="color:#0f4020;margin:10px 0 6px;">ঠিকানা</h3>
+      <p style="font-size:14px;color:#555;">আউটারগাতি, বাংলাদেশ</p>
+      <p style="font-size:12px;color:#999;margin-top:6px;">আমাদের এলাকা</p>
+    </div>
+  </div>
+  <div style="background:linear-gradient(135deg,#0f4020,#2d9e47);border-radius:12px;padding:24px;margin-top:16px;color:white;text-align:center;">
+    <h3 style="margin-bottom:10px;">📰 খবর পাঠান</h3>
+    <p style="font-size:14px;opacity:0.9;line-height:1.7;">আপনার এলাকার কোনো গুরুত্বপূর্ণ খবর বা তথ্য থাকলে আমাদের সাথে শেয়ার করুন। আমরা সেটা যাচাই করে প্রকাশ করব।</p>
+  </div>
+</div>
+
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-grid">
+    <div class="footer-col">
+      <h4>🌾 আউটারগাতি পোর্টাল</h4>
+      <p>আপনার এলাকার সব খবর</p>
+      <p>সত্য ও নির্ভরযোগ্য তথ্য</p>
+      <p>প্রতিদিন আপডেট</p>
+    </div>
+    <div class="footer-col">
+      <h4>দ্রুত লিংক</h4>
+      <a href="#">সর্বশেষ সংবাদ</a>
+      <a href="#">কৃষি তথ্য</a>
+      <a href="#">আবহাওয়া</a>
+      <a href="#">নোটিশ বোর্ড</a>
+    </div>
+    <div class="footer-col">
+      <h4>যোগাযোগ</h4>
+      <p>📧 <a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="5f363139301f3e2a2b3a2d38373e2b36713c3032">[email&#160;protected]</a></p>
+      <p>📞 খবর পাঠান: 01XXXXXXXXX</p>
+      <p>📍 আউটারগাতি, বাংলাদেশ</p>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>© ২০২৫ আউটারগাতি পোর্টাল | সকল স্বত্ব সংরক্ষিত | এলাকার মানুষের জন্য, এলাকার মানুষের দ্বারা ❤️</p>
+    <button onclick="document.getElementById('devModal').style.display='flex'" style="margin-top:10px;background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.2);color:rgba(255,255,255,0.7);padding:6px 18px;border-radius:20px;cursor:pointer;font-family:inherit;font-size:12px;transition:all 0.2s;" onmouseover="this.style.background='rgba(255,255,255,0.2)'" onmouseout="this.style.background='rgba(255,255,255,0.1)'">👨‍💻 ডেভেলপার পরিচিতি</button>
+  </div>
+</footer>
+
+<!-- DEVELOPER MODAL -->
+<div id="devModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:9999;align-items:center;justify-content:center;padding:20px;" onclick="if(event.target===this)this.style.display='none'">
+  <div style="background:white;border-radius:20px;max-width:420px;width:100%;overflow:hidden;animation:modalIn 0.3s ease;">
+    <div style="background:linear-gradient(135deg,#0f4020,#2d9e47);padding:30px;text-align:center;position:relative;">
+      <button onclick="document.getElementById('devModal').style.display='none'" style="position:absolute;top:12px;right:16px;background:rgba(255,255,255,0.2);border:none;color:white;width:28px;height:28px;border-radius:50%;cursor:pointer;font-size:16px;line-height:1;">✕</button>
+      <div style="width:80px;height:80px;background:#e8a020;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:36px;margin:0 auto 16px;box-shadow:0 4px 20px rgba(0,0,0,0.3);">👨‍💻</div>
+      <div style="color:#f5c842;font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;margin-bottom:6px;">ডেভেলপার পরিচিতি</div>
+      <div style="color:white;font-size:1.5rem;font-weight:700;font-family:'Tiro Bangla',serif;">মোরশেদ খান</div>
+    </div>
+    <div style="padding:24px;">
+      <div style="display:flex;flex-direction:column;gap:14px;">
+        <div style="display:flex;gap:12px;align-items:center;padding:12px;background:#f1f8e9;border-radius:10px;border-left:4px solid #2d9e47;">
+          <span style="font-size:22px;">🏘️</span>
+          <div>
+            <div style="font-size:11px;color:#999;font-weight:600;">পরিচয়</div>
+            <div style="font-size:14px;font-weight:600;color:#0f4020;">আউটারগাতি খান বাড়ির সন্তান</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:12px;align-items:center;padding:12px;background:#fff8e1;border-radius:10px;border-left:4px solid #e8a020;">
+          <span style="font-size:22px;">👨‍👩‍👦</span>
+          <div>
+            <div style="font-size:11px;color:#999;font-weight:600;">পিতার নাম</div>
+            <div style="font-size:14px;font-weight:600;color:#0f4020;">মোখলেছুর রহমান খান</div>
+            <div style="font-size:12px;color:#888;">(ছোট ছেলে)</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:12px;align-items:center;padding:12px;background:#e3f2fd;border-radius:10px;border-left:4px solid #1976d2;">
+          <span style="font-size:22px;">📚</span>
+          <div>
+            <div style="font-size:11px;color:#999;font-weight:600;">শিক্ষা</div>
+            <div style="font-size:14px;font-weight:600;color:#0f4020;">দশম শ্রেণি (SSC পরীক্ষার্থী)</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:12px;align-items:center;padding:12px;background:#fce4ec;border-radius:10px;border-left:4px solid #e91e63;">
+          <span style="font-size:22px;">💡</span>
+          <div>
+            <div style="font-size:11px;color:#999;font-weight:600;">লক্ষ্য</div>
+            <div style="font-size:14px;font-weight:600;color:#0f4020;">আউটারগাতি এলাকার উন্নয়নে নিবেদিত</div>
+          </div>
+        </div>
+      </div>
+      <div style="text-align:center;margin-top:20px;padding:14px;background:#f5f5f5;border-radius:10px;">
+        <div style="font-size:13px;color:#666;line-height:1.7;">এই পোর্টালটি আউটারগাতির মানুষের জন্য তৈরি করা হয়েছে। দশম শ্রেণিতে পড়াশোনার পাশাপাশি এলাকার মানুষের সেবায় এই উদ্যোগ। 🌾❤️</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+@keyframes modalIn {
+  from { transform: scale(0.8); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+</style>
+
+<script>
+
+  // ===== NAVIGATION SECTIONS =====
+  function showSection(name, el) {
+    // Hide all sections and main grid
+    document.getElementById('section-home').style.display = 'none';
+    ['news','krishi','weather','notice','health','education','contact'].forEach(s => {
+      var sec = document.getElementById('section-' + s);
+      if (sec) sec.style.display = 'none';
+    });
+    // Show selected
+    if (name === 'home') {
+      document.getElementById('section-home').style.display = 'grid';
+    } else {
+      var target = document.getElementById('section-' + name);
+      if (target) { target.style.display = 'block'; target.scrollIntoView({behavior:'smooth',block:'start'}); }
+    }
+    // Update active nav
+    document.querySelectorAll('nav a').forEach(a => a.classList.remove('active'));
+    if (el) el.classList.add('active');
+  }
+
+  // ===== LIVE CLOCK (প্রতি সেকেন্ডে আপডেট) =====
+  function updateClock() {
+    const now = new Date();
+    const options = { timeZone: 'Asia/Dhaka', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true };
+    document.getElementById('clock').textContent = now.toLocaleTimeString('bn-BD', options);
+  }
+  setInterval(updateClock, 1000);
+  updateClock();
+
+  // DATE
+  const dateOptions = { timeZone: 'Asia/Dhaka', weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+  document.getElementById('date-display').textContent = new Date().toLocaleDateString('bn-BD', dateOptions);
+
+  // NAV ACTIVE
+  document.querySelectorAll('nav a').forEach(a => {
+    a.addEventListener('click', () => {
+      document.querySelectorAll('nav a').forEach(x => x.classList.remove('active'));
+      a.classList.add('active');
+    });
+  });
+
+  // ===== AUTO NEWS SYSTEM (প্রতি ৩০ সেকেন্ডে নতুন খবর) =====
+  const newsPool = [
+    { icon: '🌾', cat: 'কৃষি', title: 'আউটারগাতিতে বোরো ধানের চারা রোপণ শুরু — কৃষকরা মাঠে নামছেন', color: '#1a6b2f' },
+    { icon: '🌧️', cat: 'আবহাওয়া', title: 'আগামী ৪৮ ঘণ্টায় ভারী বৃষ্টির সম্ভাবনা, আবহাওয়া অফিসের সতর্কতা', color: '#1565c0' },
+    { icon: '📢', cat: 'সরকারি', title: 'ইউনিয়ন পরিষদের নতুন প্রকল্পে ১০০ পরিবার সুবিধা পাবেন', color: '#7b1fa2' },
+    { icon: '🐟', cat: 'বাজার', title: 'এলাকার বাজারে আজ মাছের দাম কিছুটা স্বাভাবিক হয়েছে', color: '#e65100' },
+    { icon: '💊', cat: 'স্বাস্থ্য', title: 'কমিউনিটি ক্লিনিকে বিনামূল্যে ডায়াবেটিস পরীক্ষা চলছে', color: '#c0392b' },
+    { icon: '🏫', cat: 'শিক্ষা', title: 'এলাকার মেধাবী শিক্ষার্থীদের বৃত্তি প্রদান অনুষ্ঠান আগামী সপ্তাহে', color: '#00695c' },
+    { icon: '⚡', cat: 'বিদ্যুৎ', title: 'এলাকায় আজ বিদ্যুৎ সংযোগ সংস্কার কাজ চলবে — বিকেল ২-৫টা', color: '#f57f17' },
+    { icon: '🌿', cat: 'পরিবেশ', title: 'স্থানীয় উদ্যোগে ১০০০ গাছ লাগানো কর্মসূচি শুরু হচ্ছে', color: '#2e7d32' },
+    { icon: '🚌', cat: 'যোগাযোগ', title: 'আউটারগাতি থেকে শহরের বাস সার্ভিস নিয়মিত হচ্ছে', color: '#1565c0' },
+    { icon: '🎓', cat: 'শিক্ষা', title: 'SSC পরীক্ষার প্রস্তুতিতে বিনামূল্যে কোচিং ক্লাস শুরু', color: '#6a1b9a' },
+    { icon: '🌾', cat: 'কৃষি', title: 'সার বিতরণ কর্মসূচিতে ৫০০ কৃষক সুবিধা পেলেন', color: '#1a6b2f' },
+    { icon: '💧', cat: 'পানি', title: 'এলাকায় নতুন গভীর নলকূপ স্থাপনের কাজ শুরু হয়েছে', color: '#0288d1' },
+  ];
+
+  let newsIndex = 0;
+
+  function toBanglaNum(n) {
+    return String(n).replace(/\d/g, d => '০১২৩৪৫৬৭৮৯'[d]);
+  }
+
+  function getTimeAgo(mins) {
+    if (mins < 60) return '⏰ ' + toBanglaNum(mins) + ' মিনিট আগে';
+    return '⏰ ' + toBanglaNum(Math.floor(mins/60)) + ' ঘণ্টা আগে';
+  }
+
+  function addNewsCard(news, mins) {
+    const list = document.getElementById('news-list');
+    if (!list) return;
+    const card = document.createElement('div');
+    card.className = 'news-card';
+    card.style.cssText = 'opacity:0;transform:translateY(-15px);transition:all 0.5s ease;border-left:3px solid ' + news.color;
+    card.innerHTML =
+      '<div class="news-card-icon" style="background:linear-gradient(135deg,' + news.color + ',' + news.color + '99)">' + news.icon + '</div>' +
+      '<div><span class="category" style="background:#e8f5e9;color:' + news.color + '">' + news.cat + '</span>' +
+      '<h4>' + news.title + '</h4>' +
+      '<div class="time">' + getTimeAgo(mins) + ' &nbsp;🆕 নতুন</div></div>';
+    list.insertBefore(card, list.firstChild);
+    setTimeout(() => { card.style.opacity = '1'; card.style.transform = 'translateY(0)'; }, 50);
+    while (list.children.length > 8) list.removeChild(list.lastChild);
+    // Update ticker
+    const ticker = document.querySelector('.ticker-content');
+    if (ticker) {
+      const span = document.createElement('span');
+      span.textContent = '🔴 ' + news.title;
+      ticker.insertBefore(span, ticker.firstChild);
+      if (ticker.children.length > 12) ticker.removeChild(ticker.lastChild);
+    }
+    // Flash tab title
+    const orig = 'আউটারগাতি পোর্টাল';
+    document.title = '🔴 নতুন খবর! — ' + orig;
+    setTimeout(() => { document.title = orig; }, 4000);
+  }
+
+  setInterval(() => {
+    const news = newsPool[newsIndex % newsPool.length];
+    newsIndex++;
+    addNewsCard(news, Math.floor(Math.random() * 8) + 1);
+  }, 30000);
+
+</script>
+</body>
+</html>
